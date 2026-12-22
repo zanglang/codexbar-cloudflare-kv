@@ -1,0 +1,97 @@
+{
+  "generated_at": "2025-02-03T12:00:05Z",
+  "providers": {
+    "antigravity": {
+      "observed_at": "2025-02-03T11:59:53Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": 300,
+          "id": "antigravity-quota-summary-gemini-5h",
+          "model": "gemini",
+          "resets_at": "2025-02-03T16:00:00Z",
+          "used_percent": 19.375
+        },
+        {
+          "duration_minutes": 10080,
+          "id": "antigravity-quota-summary-gemini-weekly",
+          "model": "gemini",
+          "resets_at": "2025-02-09T12:00:00Z",
+          "used_percent": 51.125
+        }
+      ]
+    },
+    "claude": {
+      "observed_at": "2025-02-03T11:59:52Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": 300,
+          "id": "session",
+          "model": null,
+          "resets_at": null,
+          "used_percent": 0
+        },
+        {
+          "duration_minutes": 10080,
+          "id": "weekly",
+          "model": null,
+          "resets_at": "2025-02-08T15:00:00Z",
+          "used_percent": 38
+        }
+      ]
+    },
+    "codex": {
+      "observed_at": "2025-02-03T11:59:51Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": 300,
+          "id": "session",
+          "model": null,
+          "resets_at": "2025-02-03T14:00:00Z",
+          "used_percent": 24.25
+        },
+        {
+          "duration_minutes": 10080,
+          "id": "weekly",
+          "model": null,
+          "resets_at": "2025-02-09T16:00:00Z",
+          "used_percent": 63
+        }
+      ]
+    },
+    "copilot": {
+      "observed_at": "2025-02-03T11:59:54Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": null,
+          "id": "premium_requests",
+          "model": null,
+          "resets_at": "2025-03-01T00:00:00Z",
+          "used_percent": 86
+        }
+      ]
+    },
+    "museai": {
+      "observed_at": "2025-02-03T11:59:56Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": 10080,
+          "id": "subscription",
+          "model": null,
+          "resets_at": "2025-02-06T18:00:00Z",
+          "used_percent": 42
+        }
+      ]
+    },
+    "typesafe": {
+      "observed_at": null,
+      "status": "unavailable",
+      "windows": []
+    }
+  },
+  "schema_version": 1
+}

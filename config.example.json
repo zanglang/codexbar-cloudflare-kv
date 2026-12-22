@@ -1,0 +1,23 @@
+{
+  "source": "~/Library/Application Support/CodexBar/CLIUsageCache/usage.json",
+  "state_dir": "~/Library/Application Support/CodexBar KV",
+  "interval_seconds": 300,
+  "stale_after_seconds": 2100,
+  "providers": {
+    "antigravity": null,
+    "claude": null,
+    "codex": null,
+    "copilot": null,
+    "museai": null,
+    "typesafe": null
+  },
+  "cloudflare": {
+    "account_id": "00000000000000000000000000000000",
+    "namespace_id": "00000000000000000000000000000000",
+    "key": "usage:v1:latest",
+    "keychain_service": "codexbar-cloudflare-kv",
+    "keychain_account": "publisher"
+  },
+  "source_format": "cli-cache",
+  "copilot_hook": "~/Library/Application Support/CodexBar KV/copilot/usage.json"
+}

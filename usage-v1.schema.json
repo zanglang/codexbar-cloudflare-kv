@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodexBar subscription quota snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "providers"],
+  "properties": {
+    "schema_version": {"const": 1, "type": "integer"},
+    "generated_at": {"$ref": "#/$defs/utc"},
+    "providers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/provider"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,95}$"},
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "observed_at", "windows"],
+      "properties": {
+        "status": {"enum": ["ok", "stale", "unavailable"]},
+        "observed_at": {"oneOf": [{"$ref": "#/$defs/utc"}, {"type": "null"}]},
+        "windows": {"type": "array", "items": {"$ref": "#/$defs/window"}, "uniqueItems": true}
+      },
+      "if": {"properties": {"status": {"const": "unavailable"}}},
+      "then": {"properties": {"observed_at": {"type": "null"}, "windows": {"maxItems": 0}}},
+      "else": {
+        "properties": {
+          "observed_at": {"$ref": "#/$defs/utc"},
+          "windows": {"minItems": 1, "contains": {"properties": {"used_percent": {"type": "number"}}}}
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "model", "duration_minutes", "used_percent", "resets_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "model": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "duration_minutes": {"type": ["integer", "null"], "minimum": 1},
+        "used_percent": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "resets_at": {"oneOf": [{"$ref": "#/$defs/utc"}, {"type": "null"}]}
+      }
+    }
+  }
+}

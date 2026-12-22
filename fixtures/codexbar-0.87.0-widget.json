@@ -1,0 +1,137 @@
+{
+  "enabledProviders": [
+    "codex",
+    "claude",
+    "antigravity",
+    "copilot",
+    "typesafe",
+    "museai"
+  ],
+  "generatedAt": "2025-02-03T12:00:00Z",
+  "entries": [
+    {
+      "provider": "codex",
+      "updatedAt": "2025-02-03T11:59:51Z",
+      "primary": {
+        "resetsAt": "2025-02-03T14:00:00Z",
+        "usedPercent": 24.25,
+        "windowMinutes": 300
+      },
+      "secondary": {
+        "resetsAt": "2025-02-09T16:00:00Z",
+        "usedPercent": 63,
+        "windowMinutes": 10080
+      },
+      "usageRows": [
+        {
+          "id": "session",
+          "percentLeft": 75.75,
+          "window": {
+            "resetsAt": "2025-02-03T14:00:00Z",
+            "usedPercent": 24.25,
+            "windowMinutes": 300
+          }
+        },
+        {
+          "id": "weekly",
+          "percentLeft": 37,
+          "window": {
+            "resetsAt": "2025-02-09T16:00:00Z",
+            "usedPercent": 63,
+            "windowMinutes": 10080
+          }
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "updatedAt": "2025-02-03T11:59:52Z",
+      "primary": {
+        "usedPercent": 0,
+        "windowMinutes": 300
+      },
+      "secondary": {
+        "resetsAt": "2025-02-08T15:00:00Z",
+        "usedPercent": 38,
+        "windowMinutes": 10080
+      },
+      "usageRows": [
+        {
+          "id": "primary",
+          "percentLeft": 100
+        },
+        {
+          "id": "secondary",
+          "percentLeft": 62
+        }
+      ]
+    },
+    {
+      "provider": "antigravity",
+      "updatedAt": "2025-02-03T11:59:53Z",
+      "primary": {
+        "resetsAt": "2025-02-09T12:00:00Z",
+        "usedPercent": 51.125,
+        "windowMinutes": 10080
+      },
+      "secondary": {
+        "usedPercent": 0,
+        "windowMinutes": 300
+      },
+      "usageRows": [
+        {
+          "id": "antigravity-quota-summary-gemini-5h",
+          "percentLeft": 80.625,
+          "window": {
+            "resetsAt": "2025-02-03T16:00:00Z",
+            "usedPercent": 19.375,
+            "windowMinutes": 300
+          }
+        },
+        {
+          "id": "antigravity-quota-summary-gemini-weekly",
+          "percentLeft": 48.875,
+          "window": {
+            "resetsAt": "2025-02-09T12:00:00Z",
+            "usedPercent": 51.125,
+            "windowMinutes": 10080
+          }
+        }
+      ]
+    },
+    {
+      "provider": "copilot",
+      "updatedAt": "2025-02-03T11:59:54Z",
+      "primary": {
+        "resetsAt": "2025-03-01T00:00:00Z",
+        "usedPercent": 86
+      },
+      "usageRows": [
+        {
+          "id": "primary",
+          "percentLeft": 14
+        }
+      ]
+    },
+    {
+      "provider": "typesafe",
+      "updatedAt": "2025-02-03T11:59:55Z",
+      "usageRows": []
+    },
+    {
+      "provider": "museai",
+      "updatedAt": "2025-02-03T11:59:56Z",
+      "primary": {
+        "resetsAt": "2025-02-06T18:00:00Z",
+        "usedPercent": 42,
+        "windowMinutes": 10080
+      },
+      "usageRows": [
+        {
+          "id": "primary",
+          "percentLeft": 58
+        }
+      ]
+    }
+  ]
+}
