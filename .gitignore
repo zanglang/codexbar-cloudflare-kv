@@ -5,8 +5,11 @@ config.probe.json
 .runtime/
 .env
 .env.*
+*.env
+publisher.env
 *.key
 *.p12
 *.pem
 *.log
 .DS_Store
+.wrangler/

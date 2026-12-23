@@ -1,0 +1,5 @@
+/node_modules/
+/.cloudflare/
+/src/generated/
+.dev.vars
+.dev.vars.*

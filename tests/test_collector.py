@@ -182,6 +182,40 @@ class PublishingTests(unittest.TestCase):
         with self.assertRaisesRegex(c.CollectorError, "duplicate_window_id"):
             c.validate(snapshot)
 
+    def test_credential_file_requires_exact_format_and_private_regular_file(self):
+        directory = self.root / "credentials"
+        directory.mkdir(mode=0o700)
+        file = directory / "publisher.env"
+        file.write_bytes(b"CLOUDFLARE_API_TOKEN=" + self.token + b"\n")
+        file.chmod(0o600)
+        self.assertEqual(c.file_token(file), self.token)
+        file.chmod(0o644)
+        with self.assertRaisesRegex(c.CollectorError, "credential_file_unsafe"):
+            c.file_token(file)
+        file.chmod(0o600)
+        with self.assertRaisesRegex(c.CollectorError, "credential_file_unavailable"):
+            (directory / "alias").symlink_to(file)
+            c.file_token(directory / "alias")
+        directory.chmod(0o755)
+        with self.assertRaisesRegex(c.CollectorError, "credential_file_unsafe"):
+            c.file_token(file)
+        directory.chmod(0o700)
+        file.write_bytes(b"CLOUDFLARE_API_TOKEN=" + self.token + b"\nOTHER=value\n")
+        with self.assertRaisesRegex(c.CollectorError, "credential_file_invalid"):
+            c.file_token(file)
+
+    def test_credential_file_and_keychain_config_are_mutually_exclusive(self):
+        config = json.loads((c.ROOT / "config.example.json").read_text())
+        config["cloudflare"]["credential_file"] = str(self.root / "publisher.env")
+        path = self.root / "config.json"
+        path.write_bytes(c.encode(config))
+        with self.assertRaisesRegex(c.CollectorError, "invalid_cloudflare_target"):
+            c.config_at(path)
+        del config["cloudflare"]["keychain_account"]
+        del config["cloudflare"]["keychain_service"]
+        path.write_bytes(c.encode(config))
+        self.assertEqual(c.config_at(path)["cloudflare"]["credential_file"], self.root / "publisher.env")
+
     def test_http_envelope_and_secret_safe_transport(self):
         response = subprocess.CompletedProcess([], 0, b'{"success":true,"errors":[]}\n200\n', b"")
         with patch.object(c.subprocess, "run", return_value=response) as command:

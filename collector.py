@@ -146,14 +146,21 @@ def config_at(path):
         raise CollectorError("copilot_hook_requires_cli_cache")
     if "cloudflare" in config:
         target = config["cloudflare"]
-        keys = {"account_id", "namespace_id", "key", "keychain_service", "keychain_account"}
-        if (not isinstance(target, dict) or target.keys() != keys
+        keys = {"account_id", "namespace_id", "key"}
+        keychain = {"keychain_service", "keychain_account"}
+        if (not isinstance(target, dict)
+                or target.keys() not in (keys | keychain, keys | {"credential_file"})
                 or any(not isinstance(v, str) for v in target.values())
                 or any(not re.fullmatch(r"[0-9a-f]{32}", target[k]) for k in ("account_id", "namespace_id"))
                 or not re.fullmatch(r"usage:v1:(?:latest|test:[a-z0-9-]{1,80})", target["key"])
                 or any(not re.fullmatch(r"[a-zA-Z0-9_.-]{1,96}", target[k])
-                       for k in ("keychain_service", "keychain_account"))):
+                       for k in keychain & target.keys())):
             raise CollectorError("invalid_cloudflare_target")
+        if "credential_file" in target:
+            credential_file = Path(target["credential_file"]).expanduser()
+            if not credential_file.is_absolute():
+                raise CollectorError("config_paths_must_be_absolute")
+            target["credential_file"] = credential_file
     return config
 
 
@@ -438,6 +445,30 @@ def keychain_token(target):
     return token
 
 
+def file_token(path):
+    try:
+        parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            info = os.fstat(parent)
+            if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+                raise CollectorError("credential_file_unsafe")
+            fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+            with os.fdopen(fd, "rb") as stream:
+                info = os.fstat(stream.fileno())
+                if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                        or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1):
+                    raise CollectorError("credential_file_unsafe")
+                data = stream.read(1024)
+        finally:
+            os.close(parent)
+    except OSError:
+        raise CollectorError("credential_file_unavailable") from None
+    match = re.fullmatch(rb"CLOUDFLARE_API_TOKEN=([A-Za-z0-9._-]{20,512})\n?", data)
+    if match is None:
+        raise CollectorError("credential_file_invalid")
+    return match[1]
+
+
 def retry_seconds(value, at):
     try:
         if value.isascii() and value.isdigit():
@@ -491,7 +522,7 @@ def put_once(target, body_file, token):
 
 
 def publish(target, path, before_attempt, *, sleep=time.sleep):
-    token = keychain_token(target)
+    token = file_token(target["credential_file"]) if "credential_file" in target else keychain_token(target)
     for attempt in range(3):
         before_attempt(2)
         result, retry = put_once(target, path, token)

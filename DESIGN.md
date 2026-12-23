@@ -36,4 +36,6 @@ The collector publishes only if at least one provider has a fresh observation. C
 
 ## Verification
 
-The test suite covers normalization, freshness and retention, Keychain/REST process boundaries, retry behavior, and overlap prevention. The example has also been written to an isolated `cf` emulator and independently read back. A temporary LaunchAgent was verified with a sanitized fixture. The live app-group path may be denied to a background job by macOS App Data controls. Cloudflare deployment and screen-locked execution depend on the installation.
+The test suite covers normalization, freshness and retention, credential-file ownership and permissions, REST process boundaries, retry behavior, and overlap prevention. MCP protocol tests cover bearer authentication, read-only tool discovery, and validation of stored snapshots.
+
+The deployed pipeline was verified across three five-minute calendar-triggered LaunchAgent runs. Independent KV readback matched each published snapshot, and authenticated MCP returned the latest matching v1 data. Those runs covered Codex, Claude, Antigravity, and Copilot. The app-group widget path may be denied to a background job by macOS App Data controls. The verified background setup reads the private CLI cache and a separate Copilot hook.
