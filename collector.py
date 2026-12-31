@@ -40,6 +40,7 @@ STANDARD = {
     "copilot": {"primary": "premium_requests"},
     "museai": {"primary": "subscription"},
     "antigravity": {},
+    "vercel": {"primary": "token-pass-5h"},
 }
 MODEL_ROW = {
     "claude": re.compile(r"claude-weekly-scoped-(fable|opus|sonnet|haiku)"),
@@ -197,8 +198,16 @@ def windows_for(provider, entry):
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise ValueError("invalid quota rows")
     for source, window_id in STANDARD[provider].items():
-        if entry.get(source) is not None:
-            window = quota(window_id, entry[source], "opus" if window_id == "opus_weekly" else None)
+        raw = entry.get(source)
+        if raw is not None:
+            # Vercel can also expose ordinary gateway credit as its primary
+            # figure. Only the explicitly labeled five-hour quota belongs here.
+            if provider == "vercel" and (
+                not isinstance(raw, dict) or raw.get("title") != "Token Pass 5-hour"
+                or raw.get("windowMinutes") != 300
+            ):
+                continue
+            window = quota(window_id, raw, "opus" if window_id == "opus_weekly" else None)
             if window:
                 windows[window_id] = window
 
@@ -213,6 +222,8 @@ def windows_for(provider, entry):
             window_id, model = row_id, match[1]
         elif provider == "codex" and row_id in {"session", "weekly", "codeReview", "code-review"}:
             window_id, model = ("code_review" if row_id in {"codeReview", "code-review"} else row_id), None
+        elif provider == "vercel" and row_id == "token-pass-monthly":
+            window_id, model = row_id, None
         else:
             continue
         if window_id in seen:

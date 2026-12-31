@@ -32,6 +32,12 @@ CodexBar’s private CLI cache omits token-account quotas. Add a separate enable
 
 Keep your existing monitoring hooks. The new hook saves measured quotas and the successful refresh time for the single Copilot account selected in the app. Check with `dry-run` after CodexBar refreshes. If you switch Copilot accounts, use a fresh hook cache and state directory so the collector drops the old account’s readings.
 
+### Include Vercel Token Pass
+
+In CodexBar 0.88.3 or later, enable Vercel AI Gateway and configure its AI Gateway API key locally (a dedicated Token Pass-only key avoids falling back to regular gateway credits). Wait for a normal refresh. Existing collector installations must add `"vercel": null` to the `providers` map in their private `config.local.json`; retain all other settings.
+
+Run `validate-config` and `dry-run` before publishing. Check that `vercel` reports `token-pass-5h` (300 minutes) and `token-pass-monthly` with the actual used percentage and reset time supplied by CodexBar. Monthly duration is unknown unless supplied by the source. No API key, dollar balances, billing details, or account identity leave CodexBar through this exporter. Ordinary gateway-credit windows are not mapped to Token Pass.
+
 ### Read the widget snapshot interactively
 
 Set `source_format` to `widget` and `source` to `~/Library/Group Containers/Y5PE65HELJ.com.steipete.codexbar/widget-snapshot.json`. Remove `copilot_hook`. In widget mode, `providers: null` discovers enabled providers. You can also use a provider map to pin an account the widget has published. Keep those pins in your local config.
