@@ -91,6 +91,26 @@
       "observed_at": null,
       "status": "unavailable",
       "windows": []
+    },
+    "vercel": {
+      "observed_at": "2025-02-03T11:59:57Z",
+      "status": "ok",
+      "windows": [
+        {
+          "duration_minutes": 300,
+          "id": "token-pass-5h",
+          "model": null,
+          "resets_at": "2025-02-03T16:00:00Z",
+          "used_percent": 12.125
+        },
+        {
+          "duration_minutes": null,
+          "id": "token-pass-monthly",
+          "model": null,
+          "resets_at": "2025-02-28T16:00:00Z",
+          "used_percent": 3.625
+        }
+      ]
     }
   },
   "schema_version": 1

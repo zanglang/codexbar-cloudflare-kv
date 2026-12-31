@@ -155,6 +155,83 @@ class CollectionTests(unittest.TestCase):
         self.assertIsNone(next(w for w in windows if w["model"] == "gemini-argon")["used_percent"])
 
 
+class VercelTokenPassTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.source = Path(directory.name) / "usage.json"
+        self.raw = json.loads((c.ROOT / "fixtures" / "codexbar-0.88.3-vercel-cli-cache.json").read_text())
+        self.at = c.utc("2025-02-03T12:00:05Z")
+        self.config = {"source": self.source, "source_format": "cli-cache",
+                       "providers": {"vercel": None}, "stale_after_seconds": 2100}
+        self.usage = self.raw["entries"][0]["usage"]
+
+    def collect(self, previous=None, at=None):
+        self.source.write_bytes(c.encode(self.raw))
+        return c.collect(self.config, previous or {}, at or self.at)
+
+    def test_cli_cache_token_pass_matches_shared_mcp_example(self):
+        snapshot, good = self.collect()
+        expected = json.loads((c.ROOT / "fixtures" / "usage-v1.example.json").read_text())["providers"]["vercel"]
+        self.assertEqual(snapshot["providers"]["vercel"], expected)
+        self.assertEqual(good["vercel"]["observation"]["windows"], expected["windows"])
+        for forbidden in ("synthetic", "example.test", "Team credits", "Token Pass monthly",
+                          "unrecognized-gateway-budget", "identity", "details", "resetDescription"):
+            self.assertNotIn(forbidden, json.dumps(snapshot))
+
+    def test_regular_gateway_credit_and_unrelated_windows_are_not_token_pass(self):
+        self.usage["primary"]["title"] = "Gateway credits"
+        self.usage["extraRateWindows"] = [self.usage["extraRateWindows"][1]]
+        snapshot, good = self.collect()
+        self.assertEqual(snapshot["providers"]["vercel"], c.UNAVAILABLE)
+        self.assertEqual(good, {})
+
+    def test_partial_quota_is_not_inferred_from_other_fields(self):
+        self.usage["primary"]["windowMinutes"] = None
+        self.usage["secondary"] = {"usedPercent": 100, "windowMinutes": 300}
+        snapshot, _ = self.collect()
+        windows = snapshot["providers"]["vercel"]["windows"]
+        self.assertEqual([window["id"] for window in windows], ["token-pass-monthly"])
+        self.assertIsNone(windows[0]["duration_minutes"])
+
+    def test_explicit_unknown_monthly_usage_remains_unknown(self):
+        self.usage["extraRateWindows"][0]["usageKnown"] = False
+        snapshot, _ = self.collect()
+        windows = snapshot["providers"]["vercel"]["windows"]
+        self.assertEqual(windows[1]["id"], "token-pass-monthly")
+        self.assertIsNone(windows[1]["used_percent"])
+        self.assertIsNone(windows[1]["resets_at"])
+        self.assertEqual(windows[0]["used_percent"], 12.125)
+
+    def test_missing_malformed_and_duplicate_monthly_keep_existing_stale_record(self):
+        first, previous = self.collect()
+        baseline = copy.deepcopy(self.raw)
+        for defect in ("missing_provider", "bad_percentage", "duplicate_monthly"):
+            with self.subTest(defect=defect):
+                self.raw = copy.deepcopy(baseline)
+                usage = self.raw["entries"][0]["usage"]
+                if defect == "missing_provider":
+                    self.raw["entries"] = []
+                elif defect == "bad_percentage":
+                    usage["extraRateWindows"][0]["window"]["usedPercent"] = 101
+                else:
+                    usage["extraRateWindows"].append(copy.deepcopy(usage["extraRateWindows"][0]))
+                snapshot, retained = self.collect(previous, self.at + timedelta(minutes=1))
+                self.assertEqual(snapshot["providers"]["vercel"],
+                                 {**first["providers"]["vercel"], "status": "stale"})
+                self.assertEqual(retained, previous)
+
+    def test_v1_snapshot_does_not_require_schema_migration(self):
+        snapshot, _ = self.collect()
+        c.validate(snapshot)
+        self.assertEqual(snapshot["schema_version"], 1)
+        previous = json.loads((c.ROOT / "fixtures" / "usage-v1.example.json").read_text())
+        expanded = copy.deepcopy(previous)
+        del previous["providers"]["vercel"]
+        self.assertTrue(c.publication_needed(expanded, previous, self.config["stale_after_seconds"]))
+        self.assertFalse(c.publication_needed(expanded, expanded, self.config["stale_after_seconds"]))
+
+
 class PublishingTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()

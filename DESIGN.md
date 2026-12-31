@@ -12,7 +12,7 @@ The existing Pushgateway bridge receives only two positional quota windows on a 
 
 ## Observed quota mapping
 
-| Provider | Verified windows in local widget JSON | Additional supported figures |
+| Provider | Verified windows in local CodexBar data | Additional supported figures |
 | --- | --- | --- |
 | `codex` | `session` (300 min), `weekly` (10,080 min) | Code review percentage when exposed |
 | `claude` | `session` (300 min), `weekly` (10,080 min) | Opus pool and recognized model-scoped weekly IDs when exposed |
@@ -20,8 +20,9 @@ The existing Pushgateway bridge receives only two positional quota windows on a 
 | `copilot` | `premium_requests`, reset reported without duration on this Mac | One app-selected account |
 | `museai` | `subscription` (10,080 min) | Distinct from `muse` |
 | `typesafe` | Unavailable for this contract | Installed provider reports billing/balance figures |
+| `vercel` | CodexBar 0.88.3 private CLI cache: `token-pass-5h` and `token-pass-monthly` | Only the primary window explicitly labeled `Token Pass 5-hour` with 300 minutes and the exact monthly extra-window ID are mapped |
 
-Widget `usedPercent` is already percentage points. Raw windows take precedence over derived `100 - percentLeft`. Copilot’s hook reports a fraction and is multiplied by 100. The Antigravity named rows take precedence over synthetic or ambiguous positional placeholders. Unrecognized row IDs and provider formats require a reviewed mapping. The adapters omit cost/balance data, raw plan names, titles, reset descriptions, and identity fields. Named buckets not exposed by the selected CodexBar surface cannot be reconstructed. The fixtures preserve the verified CodexBar 0.87.0 field structure and use synthetic readings, observation times, and reset times. Test-only mutations exercise shapes absent from that capture.
+Widget `usedPercent` is already percentage points. Raw windows take precedence over derived `100 - percentLeft`. Copilot’s hook reports a fraction and is multiplied by 100. The Antigravity named rows take precedence over synthetic or ambiguous positional placeholders. Unrecognized row IDs and provider formats require a reviewed mapping. The adapters omit cost/balance data, raw plan names, titles, reset descriptions, and identity fields. Named buckets not exposed by the selected CodexBar surface cannot be reconstructed. The fixtures preserve the verified CodexBar 0.87.0 field structure and use synthetic readings, observation times, and reset times. Test-only mutations exercise shapes absent from that capture. The Vercel CLI-cache fixture separately represents the verified 0.88.3 layout, with synthetic measurements, times and metadata. The collector preserves monthly reset time without assuming a fixed month length; ordinary gateway credits and unrelated extra windows are ignored.
 
 ## V1 client contract
 

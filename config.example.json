@@ -9,7 +9,8 @@
     "codex": null,
     "copilot": null,
     "museai": null,
-    "typesafe": null
+    "typesafe": null,
+    "vercel": null
   },
   "cloudflare": {
     "account_id": "00000000000000000000000000000000",

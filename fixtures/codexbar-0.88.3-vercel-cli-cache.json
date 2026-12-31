@@ -1,0 +1,37 @@
+{
+  "entries": [
+    {
+      "provider": "vercel",
+      "source": "api",
+      "usage": {
+        "updatedAt": "2025-02-03T11:59:57Z",
+        "primary": {
+          "title": "Token Pass 5-hour",
+          "windowMinutes": 300,
+          "usedPercent": 12.125,
+          "resetsAt": "2025-02-03T16:00:00Z",
+          "resetDescription": "synthetic cost description"
+        },
+        "secondary": null,
+        "tertiary": null,
+        "extraRateWindows": [
+          {
+            "id": "token-pass-monthly",
+            "title": "Token Pass monthly",
+            "window": {
+              "usedPercent": 3.625,
+              "resetsAt": "2025-03-01T00:00:00+08:00",
+              "resetDescription": "synthetic balance description"
+            }
+          },
+          {
+            "id": "unrecognized-gateway-budget",
+            "window": {"usedPercent": 99}
+          }
+        ],
+        "identity": {"providerID": "vercel", "accountEmail": "person@example.test"},
+        "details": [{"title": "Team credits", "rows": [{"label": "Available balance", "value": "synthetic billing value"}]}]
+      }
+    }
+  ]
+}
